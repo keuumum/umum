@@ -15,8 +15,8 @@
       { nip: '7394052S', nama: 'DIDIK KURNIAWAN', unit: 'BAG OP DAN HAR KIT', jabatan: 'SENIOR TECHNICIAN KINERJA OPERASI DAN PEMELIHARAAN PEMBANGKIT' },
       { nip: '7393102H', nama: 'JOKO WAHYUDI', unit: 'BAG OP DAN HAR KIT', jabatan: 'SENIOR TECHNICIAN KINERJA OPERASI DAN PEMELIHARAAN PEMBANGKIT' }],
     ruang: [
-      { nama: 'Ruang Rapat Utama', kapasitas: '20', lokasi: 'Gedung Kantor Lt. 2', fasilitas: 'TV, sound, AC' },
-      { nama: 'Aula', kapasitas: '80', lokasi: 'Gedung Serbaguna', fasilitas: 'Panggung, sound, proyektor' }],
+      { nama: 'Ruang Rapat Utama', kapasitas: '10', lokasi: 'Gedung Kantor Lt. 2', fasilitas: 'TV, AC', tataLetak: ['Meja rapat'], perlengkapan: ['TV / proyektor', 'Zoom / vicon'] },
+      { nama: 'Aula', kapasitas: '80', lokasi: 'Gedung Serbaguna', fasilitas: 'Panggung, sound, proyektor', tataLetak: ['Meja rapat', 'U-shape', 'Melingkar', 'Kelas', 'Teater + panggung'], perlengkapan: ['TV / proyektor', 'Sound & mic', 'Zoom / vicon', 'Backdrop / banner', 'Videotron'] }],
     pinjam: [
       { id: 'RU1', waktu: T + ' 07:10', nip: '7293084H', nama: 'ARSAD MOHAMAD', unit: 'BAG OP DAN HAR KIT', hp: '', ruang: 'Ruang Rapat Utama', tanggal: T, mulai: '09:00', selesai: '11:00', acara: 'Rapat evaluasi pembangkit', peserta: '12', konsumsi: 'Disiapkan Umum', menu: 'Kopi/Teh, Snack', tataLetak: 'Meja rapat', perlengkapan: 'TV / proyektor', catatan: '', status: 'Disetujui' },
       { id: 'RU2', waktu: T + ' 08:30', nip: 'GUEST', nama: 'Rahman', unit: 'Dinas ESDM NTB', hp: '081300000009', ruang: 'Aula', tanggal: T1, sampai: ymd(new Date(Date.now() + 3 * 864e5)), mulai: '08:00', selesai: '12:00', acara: 'Sosialisasi K3', peserta: '45', konsumsi: 'Dari eksternal', menu: 'Snack, Makan', tataLetak: 'Teater + panggung', perlengkapan: 'Sound & mic', catatan: '', status: 'Menunggu' }],

@@ -391,7 +391,10 @@
   $('btnReloadR').addEventListener('click', cekRuang);
 
   function formRuang(r) {
-    const q = Q;
+    const q = Q, kap = Number(String(r.kapasitas || '').replace(/\D/g, '')) || 0;
+    // pilihan mengikuti aturan ruang di tab DaftarRuang (kosong = semua pilihan)
+    const tata = (r.tataLetak && r.tataLetak.length) ? r.tataLetak : ['Meja rapat', 'U-shape', 'Melingkar', 'Kelas', 'Teater + panggung'];
+    const perkap = (r.perlengkapan && r.perlengkapan.length) ? r.perlengkapan : ['TV / proyektor', 'Sound & mic', 'Zoom / vicon', 'Backdrop / banner'];
     openForm('Pinjam ruang', 'Diproses admin Umum',
       '<div class="pick"><b>' + esc(r.nama) + '</b>' + esc(rentang(q.dari, q.sampai)) + '<br>Jam ' + esc(q.mulai) + '–' + esc(q.selesai) + (q.dari !== q.sampai ? ' setiap hari' : '') +
       '<br><button type="button" class="sec" id="f_ubah">Ubah ruang / tanggal</button></div>' +
@@ -400,16 +403,17 @@
       namaField() +
       '<div class="fsec">Acara</div>' +
       '<label for="f_a">Nama acara / keperluan</label><input id="f_a" name="acara" required data-l="Acara" placeholder="mis. Rapat koordinasi bulanan">' +
-      '<label for="f_p">Jumlah peserta / tamu' + (r.kapasitas ? ' (kapasitas ' + esc(r.kapasitas) + ')' : '') + '</label><input id="f_p" name="peserta" type="number" min="1" inputmode="numeric" required data-l="Jumlah peserta">' +
+      '<label for="f_p">Jumlah peserta / tamu' + (kap ? ' (maks. ' + kap + ' orang)' : '') + '</label><input id="f_p" name="peserta" type="number" min="1"' + (kap ? ' max="' + kap + '"' : '') + ' inputmode="numeric" required data-l="Jumlah peserta">' +
       '<div class="fsec">Konsumsi</div>' +
       chips('konsumsi', 'radio', ['Tidak ada', 'Disiapkan Umum', 'Dari eksternal'], 'Tidak ada') +
       '<div id="f_menuBox" class="hidden"><label>Jenis konsumsi (boleh lebih dari satu)</label>' + chips('menu', 'checkbox', ['Kopi/Teh', 'Snack', 'Makan']) + '</div>' +
       '<div class="fsec">Tata letak & perlengkapan</div>' +
-      chips('tataLetak', 'radio', ['Meja rapat', 'U-shape', 'Melingkar', 'Kelas', 'Teater + panggung']) +
-      '<label>Perlengkapan (opsional)</label>' + chips('perlengkapan', 'checkbox', ['TV / proyektor', 'Sound & mic', 'Zoom / vicon', 'Backdrop / banner']) +
+      chips('tataLetak', 'radio', tata, tata.length === 1 ? tata[0] : '') +
+      '<label>Perlengkapan (opsional)</label>' + chips('perlengkapan', 'checkbox', perkap) +
       '<label for="f_c">Catatan (opsional)</label><textarea id="f_c" name="catatan" placeholder="mis. makan siang 25 kotak, 2 peserta vegetarian"></textarea>',
       async d => {
         if (!d.tataLetak) throw new Error('Pilih tata letak ruangan.');
+        if (kap && Number(d.peserta) > kap) throw new Error(r.nama + ' maksimal ' + kap + ' orang.');
         if (d.konsumsi !== 'Tidak ada' && !d.menu) throw new Error('Pilih jenis konsumsi: kopi/teh, snack, dan/atau makan.');
         if (d.konsumsi === 'Tidak ada') d.menu = '';
         const res = await APP.call('ruangBook', [d]);
