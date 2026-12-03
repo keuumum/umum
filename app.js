@@ -314,25 +314,37 @@
   $('rMulai').addEventListener('change', () => { if ($('rSelesai').value <= $('rMulai').value) $('rSelesai').value = JAM[Math.min(JAM.indexOf($('rMulai').value) + 2, JAM.length - 1)]; });
 
   // ---- kalender dropdown (pilih tanggal mulai lalu tanggal selesai) ----
-  const DP = { dari: today(), sampai: today(), bln: null, tahap: 0 };
+  const DP = { dari: today(), sampai: today(), bln: null, tahap: 0, isi: {} };
   function dpTxt() { $('rRangeTxt').textContent = rentang(DP.dari, DP.sampai); }
   function dpRender() {
     const b = DP.bln, y = b.getFullYear(), m = b.getMonth();
     const awal = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), t = today();
     const bulanIni = new Date(); bulanIni.setDate(1); bulanIni.setHours(0, 0, 0, 0);
+    const ym = y + '-' + pad(m + 1), bln = DP.isi[ym];
+    if (bln === undefined) muatBulan(ym);
     let g = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(x => '<div class="dn">' + x + '</div>').join('');
     for (let i = 0; i < awal; i++) g += '<div></div>';
     for (let d = 1; d <= n; d++) {
       const s = y + '-' + pad(m + 1) + '-' + pad(d);
-      const c = [s === t ? 'td' : '', s === DP.dari ? 's' : '', s === DP.sampai ? 'e' : '', s > DP.dari && s < DP.sampai ? 'in' : ''].join(' ');
-      g += '<button type="button" data-d="' + s + '" class="' + c + '"' + (s < t ? ' disabled' : '') + '>' + d + '</button>';
+      // tanda keterisian: titik kuning = sebagian ruang terpakai, merah = semua ruang terpakai
+      const isi = bln && bln.hari[s], tanda = !isi || s < t ? '' : isi.terpakai >= bln.total ? 'f' : 'p';
+      const c = [s === t ? 'td' : '', s === DP.dari ? 's' : '', s === DP.sampai ? 'e' : '', s > DP.dari && s < DP.sampai ? 'in' : '', tanda].join(' ');
+      const ttl = isi ? ' title="' + esc(isi.jadwal.join('\n')) + '"' : '';
+      g += '<button type="button" data-d="' + s + '" class="' + c + '"' + ttl + (s < t ? ' disabled' : '') + '>' + d + '</button>';
     }
     $('dpPop').innerHTML = '<div class="dpHead"><button type="button" data-nav="-1" aria-label="Bulan sebelumnya"' + (b <= bulanIni ? ' disabled' : '') + '>‹</button><b>' +
       ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][m] + ' ' + y +
       '</b><button type="button" data-nav="1" aria-label="Bulan berikutnya">›</button></div><div class="dpGrid">' + g + '</div>' +
+      '<div class="dpLeg">' + (bln ? '<span><i class="p"></i>sebagian terpakai</span><span><i class="f"></i>semua ruang terpakai</span><span><i></i>kosong</span>' : 'Memuat keterisian ruang…') + '</div>' +
       '<div class="dpFoot"><span>' + (DP.tahap ? 'Ketuk tanggal <b>selesai</b> (ketuk sama = 1 hari)' : 'Ketuk tanggal <b>mulai</b>') + '</span><button type="button" data-ok="1">Selesai</button></div>';
   }
-  function dpOpen() { DP.bln = toD(DP.dari); DP.bln.setDate(1); DP.tahap = 0; dpRender(); $('dpPop').classList.remove('hidden'); }
+  // keterisian ruang per bulan (dimuat sekali per bulan, dimuat ulang tiap kalender dibuka)
+  function muatBulan(ym) {
+    DP.isi[ym] = null;
+    APP.call('ruangBulan', [ym]).then(r => { DP.isi[ym] = r; if (!$('dpPop').classList.contains('hidden')) dpRender(); })
+      .catch(() => { DP.isi[ym] = { total: 1, hari: {} }; });
+  }
+  function dpOpen() { DP.isi = {}; DP.bln = toD(DP.dari); DP.bln.setDate(1); DP.tahap = 0; dpRender(); $('dpPop').classList.remove('hidden'); }
   function dpClose() { $('dpPop').classList.add('hidden'); }
   $('rRange').addEventListener('click', e => { e.stopPropagation(); $('dpPop').classList.contains('hidden') ? dpOpen() : dpClose(); });
   $('dpPop').addEventListener('click', e => {

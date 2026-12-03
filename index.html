@@ -14,9 +14,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="config.js?v=1.0.12031030"></script>
-<script src="api.js?v=1.0.12031030"></script>
-<script src="demo.js?v=1.0.12031030"></script>
+<script src="config.js?v=1.0.12031240"></script>
+<script src="api.js?v=1.0.12031240"></script>
+<script src="demo.js?v=1.0.12031240"></script>
 <!-- Tombol pindah aplikasi Keu & Umum (beranda, Keuangan, Akuntansi, Umum) -->
 <script src="/assets/nav.js" data-mode="tombol" defer></script>
 <style>
@@ -112,6 +112,15 @@
   .dpGrid button.s, .dpGrid button.e { background: var(--brand); color: #fff; font-weight: 700; }
   .dpGrid button.s { border-radius: 19px 0 0 19px; } .dpGrid button.e { border-radius: 0 19px 19px 0; } .dpGrid button.s.e { border-radius: 19px; }
   .dpGrid button:disabled { opacity: .3; }
+  .dpGrid button { position: relative; }
+  .dpGrid button.p::after, .dpGrid button.f::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #f2b200; }
+  .dpGrid button.f::after { background: #e53935; }
+  .dpGrid button.f:not(.s):not(.e) { color: #e53935; }
+  .dpGrid button.s::after, .dpGrid button.e::after { box-shadow: 0 0 0 1.5px #fff; }
+  .dpLeg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .dpLeg span { display: inline-flex; align-items: center; gap: 5px; }
+  .dpLeg i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+  .dpLeg i.p { background: #f2b200; border-color: #f2b200; } .dpLeg i.f { background: #e53935; border-color: #e53935; }
   .dpFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
   .dpFoot button { font-size: 14px; font-weight: 600; }
   .rk { border-left: 3px solid transparent; padding-left: 8px; margin-left: -11px; }
@@ -145,7 +154,7 @@
   #hSvg .hl path { stroke: #ffd400; }
   .demoBar { background: #ffd400; color: #3a2f00; font-size: 12px; font-weight: 700; text-align: center; padding: 5px 10px; }
 </style>
-<link rel="stylesheet" href="app.css?v=1.0.12031030">
+<link rel="stylesheet" href="app.css?v=1.0.12031240">
 </head>
 <body>
 <header class="appbar">
@@ -409,6 +418,6 @@
 <div id="updBar" class="hidden"><b>Versi baru aplikasi tersedia</b><button id="btnUpd" type="button">Perbarui</button></div>
 <div id="toast" class="hidden"></div>
 
-<script src="app.js?v=1.0.12031030"></script>
+<script src="app.js?v=1.0.12031240"></script>
 </body>
 </html>

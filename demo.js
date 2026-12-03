@@ -65,6 +65,14 @@
           return Object.assign({}, r, { tersedia: !jadwal.some(j => j.bentrok), jadwal: jadwal });
         }) });
       }
+      case 'ruangBulan': {
+        const hari = {}, [y, m] = String(args[0]).split('-').map(Number), n = new Date(y, m, 0).getDate();
+        for (let i = 1; i <= n; i++) {
+          const s = y + '-' + pad(m) + '-' + pad(i), bs = db.pinjam.filter(b => aktif(b.status) && kena(b, s, s));
+          if (bs.length) hari[s] = { terpakai: new Set(bs.map(b => b.ruang)).size, jadwal: bs.map(b => b.ruang + ' ' + b.mulai + '–' + b.selesai + (b.status === 'Menunggu' ? ' (menunggu)' : '')) };
+        }
+        return wait({ total: db.ruang.length, hari: hari });
+      }
       case 'ruangStatus': return wait(db.pinjam.filter(r => (args[0] || []).indexOf(r.id) >= 0).map(r => out(r, true)));
       case 'ruangBook': {
         if (d.tanggal < T) return fail('Tanggal sudah lewat.');
