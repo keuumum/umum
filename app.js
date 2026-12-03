@@ -39,8 +39,13 @@
   const TABS = ['home', 'ruang', 'bbm', 'sppd', 'pegawai'];
   const LOCKED = ['bbm', 'sppd', 'pegawai'];   // tab yang tidak dibuka untuk GUEST
   const NAMA_TAB = { bbm: 'Kupon BBM', sppd: 'Lapor SPPD', pegawai: 'Data Pegawai' };
+  // alamat langsung ke tab: /umum/#ruang, #bbm, #sppd, #pegawai (juga lewat folder /umum/ruang/ dst)
+  const tabDariAlamat = () => { const h = location.hash.replace(/^#\/?/, '').toLowerCase(); return TABS.indexOf(h) >= 0 ? h : ''; };
+  let tujuanAwal = tabDariAlamat();
   function go(v) {
     view = v;
+    const alamat = v === 'home' ? location.pathname + location.search : '#' + v;
+    if ((location.hash || '#home') !== '#' + v) { try { history.replaceState(history.state, '', alamat); } catch (e) {} }
     const kunci = isGuest() && LOCKED.indexOf(v) >= 0;
     TABS.forEach(x => $('view' + x[0].toUpperCase() + x.slice(1)).classList.toggle('hidden', kunci || x !== v));
     $('viewLock').classList.toggle('hidden', !kunci);
@@ -601,7 +606,7 @@
       LS.set('umum-pin', pin);
       $('login').classList.add('hidden');
       afterLogin(r);
-      go(r.login && r.login.mode === 'guest' ? 'ruang' : 'home');
+      go(tujuanAwal || (r.login && r.login.mode === 'guest' ? 'ruang' : 'home')); tujuanAwal = '';
     } catch (e) { $('loginMsg').className = 'msg err'; $('loginMsg').textContent = e.offline ? 'Tidak ada sinyal. Login butuh internet.' : e.message; }
     $('btnLogin').disabled = false;
   }
@@ -676,7 +681,10 @@
   // ---------- mulai ----------
   if (APP.demo()) $('demoBar').classList.remove('hidden');
   try { LOGIN = JSON.parse(LS.get('umum-login', 'null')); } catch (e) { LOGIN = null; }
-  go(isGuest() ? 'ruang' : 'home');   // aplikasi selalu dibuka di Home
+  // buka tab sesuai alamat link; tanpa alamat: Home (GUEST: Pinjam Ruang)
+  go(tujuanAwal || (isGuest() ? 'ruang' : 'home'));
+  if (APP.pin()) tujuanAwal = '';
+  window.addEventListener('hashchange', () => { const t = tabDariAlamat(); if (t && t !== view) go(t); });
   if (!APP.pin()) showLogin('');
   else { APP.call('infoApp').then(afterLogin).catch(() => {}); }
 })();
